@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-light-primary: #005230;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #146C43;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #904D00;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFEDE3;
+  --color-light-on-secondary-container: #4D2600;
+  --color-light-tertiary: #782E35;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFDADA;
+  --color-light-on-tertiary-container: #3F030D;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FAF9F6;
+  --color-light-on-background: #1A1C1A;
+  --color-light-surface: #FAF9F6;
+  --color-light-surface-dim: #DBDAD7;
+  --color-light-surface-bright: #FAF9F6;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F4F3F1;
+  --color-light-surface-container: #EFEEEB;
+  --color-light-surface-container-high: #E9E8E5;
+  --color-light-surface-container-highest: #E3E2E0;
+  --color-light-on-surface: #1A1C1A;
+  --color-light-surface-variant: #DBE5DB;
+  --color-light-on-surface-variant: #3F4941;
+  --color-light-outline: #6F7A71;
+  --color-light-outline-variant: #BFC9BF;
+  --color-light-inverse-surface: #2F312F;
+  --color-light-inverse-on-surface: #F1F1EE;
+  --color-light-inverse-primary: #86D8A5;
+
+  --font-display: "Fraunces", serif;
+  --font-headline: "Fraunces", serif;
+  --font-title: "Geologica", sans-serif;
+  --font-body: "Geologica", sans-serif;
+  --font-label: "Geologica", sans-serif;
+  --font-mono: "Azeret Mono", monospace;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
+  --spacing-page-margin: 24px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --ease-state-change: ease-out;
+  --duration-state-change: 120ms;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+textarea.code-input {
+  tab-size: 4;
+  resize: none;
+}
+
+textarea.code-input:focus {
+  outline: none;
+  box-shadow: none;
+}

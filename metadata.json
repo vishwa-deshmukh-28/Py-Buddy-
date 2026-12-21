@@ -1,0 +1,6 @@
+{
+  "name": "PyBuddy",
+  "description": "Line-by-line Python syntax and logic tutor with instant explanations and one-click fixes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

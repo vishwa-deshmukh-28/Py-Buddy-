@@ -1,0 +1,912 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyBuddy — Line-by-Line Python Checker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7a879109acc73960===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#005230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#146C43',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#782E35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDADA',
+        'light-on-tertiary-container': '#3F030D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FAF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DBE5DB',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#6F7A71',
+        'light-outline-variant': '#BFC9BF',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F1F1EE',
+        'light-inverse-primary': '#86D8A5',
+        'dark-primary': '#86D8A5',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#146C43',
+        'dark-on-primary-container': '#C1FFD5',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFEDE3',
+        'dark-tertiary': '#FFB3B5',
+        'dark-on-tertiary': '#5B1820',
+        'dark-tertiary-container': '#782E35',
+        'dark-on-tertiary-container': '#FFDADA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BFC9BF',
+        'dark-outline': '#89938A',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#E3E2E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#146C43',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Geologica"', 'sans-serif'],
+        'body': ['"Geologica"', 'sans-serif'],
+        'label': ['"Geologica"', 'sans-serif'],
+        'mono': ['"Azeret Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Geologica:wght@400;500;600&amp;family=Azeret+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    textarea.code-input {
+      tab-size: 4;
+      resize: none;
+    }
+    textarea.code-input:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <!-- Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1280px] mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">PyBuddy</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Line-by-line Python syntax &amp; logic tutor</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant mr-1" data-design-text-token="label-sm">Try a sample:</span>
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="loadSample(&#39;quiz&#39;)" class="sample-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">code</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Quiz Average</span>
+          </button>
+
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="loadSample(&#39;cart&#39;)" class="sample-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">shopping_bag</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Shopping Cart</span>
+          </button>
+
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="loadSample(&#39;temp&#39;)" class="sample-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">thermostat</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Temp Converter</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="check-code-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="runCheck()" class="ml-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Check Code</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left 7 Columns: Focused Python Code Editor -->
+      <section class="lg:col-span-7 rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden flex flex-col">
+        <!-- Editor Top Bar -->
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">description</span>
+            <span id="filename-label" class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">quiz_average.py</span>
+            <span id="line-count-label" class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">11 lines</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="copyEditorCode()" aria-label="Copy Python code" title="Copy Python code" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">content_copy</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="clearEditor()" aria-label="Clear editor" title="Clear editor" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete_outline</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Code Input Area with Line Gutter -->
+        <div class="flex items-stretch bg-light-surface-container-lowest min-h-[460px]">
+          <!-- Line Number & Issue Dot Gutter -->
+          <div id="line-gutter" class="w-14 shrink-0 py-gutter-lg bg-light-surface-container-low border-r border-light-outline-variant select-none flex flex-col">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Editable Python Textarea -->
+          <div class="flex-1 relative">
+            <textarea id="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python code editor" placeholder="Paste or type your Python code here, then click Check Code..." class="code-input w-full h-full min-h-[460px] p-gutter-lg border-0 bg-transparent font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant"></textarea>
+          </div>
+        </div>
+
+        <!-- Editor Footer Hint -->
+        <div class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-md">
+          <span id="editor-status-text" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            Click any gutter dot or card on the right to jump to that line.
+          </span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Python 3</span>
+        </div>
+      </section>
+
+      <!-- Right 5 Columns: Line-by-Line Explanation & Fix Cards -->
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <!-- Retro Practice & Resolution Tally -->
+        <section aria-label="Practice tally" class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md grid grid-cols-2 gap-gutter-md">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Codes practiced</span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Session tally</span>
+            </div>
+            <div id="tally-practiced" class="flex items-center gap-gutter-xs" aria-live="polite" aria-label="Codes practiced count">
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">0</span>
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">0</span>
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">1</span>
+            </div>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Errors resolved</span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Fixes applied</span>
+            </div>
+            <div id="tally-resolved" class="flex items-center gap-gutter-xs" aria-live="polite" aria-label="Errors resolved count">
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-secondary tabular-nums" data-design-text-token="title-md">0</span>
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-secondary tabular-nums" data-design-text-token="title-md">0</span>
+              <span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-secondary tabular-nums" data-design-text-token="title-md">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Summary & Filter Header -->
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Line-by-Line Review</h2>
+              <!-- COMPONENT: badge-numeric -->
+              <span id="issue-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error text-light-on-error tabular-nums">
+                <span id="issue-count-text" class="font-label text-label-sm" data-design-text-token="label-sm">3</span>
+              </span>
+            </div>
+
+            <!-- COMPONENT: button-secondary -->
+            <button id="fix-all-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="applyAllFixes()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">done_all</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Fix All</span>
+            </button>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter issues by type">
+            <!-- COMPONENT: chip-filter-selected -->
+            <button id="filter-all" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="setFilter(&#39;all&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+              <span id="filter-all-label" class="font-label text-label-sm" data-design-text-token="label-sm">All (3)</span>
+            </button>
+
+            <!-- COMPONENT: chip-action -->
+            <button id="filter-syntax" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFilter(&#39;syntax&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span id="filter-syntax-label" class="font-label text-label-sm" data-design-text-token="label-sm">Syntax (1)</span>
+            </button>
+
+            <button id="filter-logic" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFilter(&#39;logic&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span id="filter-logic-label" class="font-label text-label-sm" data-design-text-token="label-sm">Logic (2)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cards Container -->
+        <div id="cards-container" class="flex flex-col gap-gutter-md">
+          <!-- Populated by JS -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      quiz: {
+        filename: 'quiz_average.py',
+        code: [
+          'scores = [88, 92, 75, 90]',
+          'total = 0',
+          '',
+          'for i in range(1, len(scores))',
+          '    total = 0',
+          '    total += scores[i]',
+          '    if scores[i] = 90:',
+          '        print "Great job!"',
+          '',
+          'average = total / len(scores)',
+          'print("Average: " + average)'
+        ].join('\n')
+      },
+      cart: {
+        filename: 'shopping_cart.py',
+        code: [
+          'prices = [12, 25, 8]',
+          'discount = 5',
+          'total = 0',
+          '',
+          'for price in prices',
+          '    total += price',
+          '',
+          'if total = 45:',
+          '    print("Exact match!")',
+          '',
+          'final_price = total - discount / 2',
+          'print("Total: " + final_price)'
+        ].join('\n')
+      },
+      temp: {
+        filename: 'temp_converter.py',
+        code: [
+          'def c_to_f(celsius)',
+          '    fahrenheit = celsius * 9 / 5 + 32',
+          '    return fahrenheit',
+          '',
+          'temps = [0, 20, 37]',
+          'for t in temps:',
+          '    result = c_to_f(t)',
+          '    if result is 68:',
+          '        print "Room temperature"',
+          '    else if result > 90:',
+          '        print("Hot day: " + result)'
+        ].join('\n')
+      }
+    };
+
+    let currentFilter = 'all';
+    let activeLine = null;
+    let currentIssues = [];
+    let practicedCount = 1;
+    let resolvedCount = 0;
+    let lastCheckedCode = '';
+
+    try {
+      const savedPracticed = parseInt(localStorage.getItem('pybuddy_practiced') || '', 10);
+      const savedResolved = parseInt(localStorage.getItem('pybuddy_resolved') || '', 10);
+      if (!Number.isNaN(savedPracticed) && savedPracticed > 0) practicedCount = savedPracticed;
+      if (!Number.isNaN(savedResolved) && savedResolved >= 0) resolvedCount = savedResolved;
+    } catch (_) {}
+
+    function saveTally() {
+      try {
+        localStorage.setItem('pybuddy_practiced', String(practicedCount));
+        localStorage.setItem('pybuddy_resolved', String(resolvedCount));
+      } catch (_) {}
+    }
+
+    function renderTally() {
+      const formatDigits = (num) => String(Math.min(999, Math.max(0, num))).padStart(3, '0').split('');
+      const practicedEl = document.getElementById('tally-practiced');
+      const resolvedEl = document.getElementById('tally-resolved');
+      if (practicedEl) {
+        const digits = formatDigits(practicedCount);
+        practicedEl.innerHTML = digits.map((d) =>
+          `<span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">${d}</span>`
+        ).join('');
+      }
+      if (resolvedEl) {
+        const digits = formatDigits(resolvedCount);
+        resolvedEl.innerHTML = digits.map((d) =>
+          `<span class="rounded-sm border border-light-outline-variant bg-light-surface-container px-1.5 py-0.5 font-mono text-title-md text-light-secondary tabular-nums" data-design-text-token="title-md">${d}</span>`
+        ).join('');
+      }
+    }
+
+    const editorEl = document.getElementById('code-editor');
+    const gutterEl = document.getElementById('line-gutter');
+    const cardsEl = document.getElementById('cards-container');
+    const lineCountEl = document.getElementById('line-count-label');
+    const statusTextEl = document.getElementById('editor-status-text');
+
+    function analyzePython(code) {
+      const lines = code.split('\n');
+      const issues = [];
+      let inLoop = false;
+      let loopIndent = 0;
+
+      lines.forEach((raw, idx) => {
+        const lineNum = idx + 1;
+        const trimmed = raw.trim();
+        const indent = raw.length - raw.trimStart().length;
+
+        if (!trimmed || trimmed.startsWith('#')) {
+          return;
+        }
+
+        if (/^(for|while)\b/.test(trimmed)) {
+          inLoop = true;
+          loopIndent = indent;
+        } else if (indent <= loopIndent && !/^(for|while)\b/.test(trimmed)) {
+          inLoop = false;
+        }
+
+        if (/^else\s+if\b/.test(trimmed)) {
+          const fixed = raw.replace(/\belse\s+if\b/, 'elif');
+          issues.push({
+            id: `line-${lineNum}-elif`,
+            line: lineNum,
+            kind: 'syntax',
+            title: `Line ${lineNum}: Use "elif" instead of "else if"`,
+            explanation: 'Python shortens "else if" to a single keyword: elif.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const blockHeader = /^(if|elif|else|for|while|def|class|try|except|finally|with)\b/;
+        if (blockHeader.test(trimmed) && !trimmed.endsWith(':')) {
+          const fixed = raw.replace(/\s*$/, ':');
+          issues.push({
+            id: `line-${lineNum}-colon`,
+            line: lineNum,
+            kind: 'syntax',
+            title: `Line ${lineNum}: Missing colon at end of header`,
+            explanation: 'Python needs a colon (:) at the end of this line to start the indented block below it.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const condAssign = /^((?:if|elif|while)\s+[^=!<>]+?)\s=\s([^=].*)$/;
+        const condMatch = trimmed.match(condAssign);
+        if (condMatch) {
+          const fixed = raw.replace(/([^=!<>])\s=\s([^=])/, '$1 == $2');
+          issues.push({
+            id: `line-${lineNum}-eq`,
+            line: lineNum,
+            kind: 'syntax',
+            title: `Line ${lineNum}: Assignment "=" used in condition`,
+            explanation: 'A single = stores a value, while == checks if two values are equal. Use == inside if/elif/while.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const printNoParen = /^print\s+["'](.+)["']\s*$/;
+        if (printNoParen.test(trimmed)) {
+          const fixed = raw.replace(/^(\s*)print\s+(.+)$/, '$1print($2)');
+          issues.push({
+            id: `line-${lineNum}-print`,
+            line: lineNum,
+            kind: 'syntax',
+            title: `Line ${lineNum}: Missing parentheses in print()`,
+            explanation: 'In Python 3, print is a function and needs parentheses around what you want to display.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const openParens = (trimmed.match(/\(/g) || []).length;
+        const closeParens = (trimmed.match(/\)/g) || []).length;
+        if (openParens > closeParens) {
+          const fixed = raw + ')'.repeat(openParens - closeParens);
+          issues.push({
+            id: `line-${lineNum}-paren`,
+            line: lineNum,
+            kind: 'syntax',
+            title: `Line ${lineNum}: Unclosed parenthesis`,
+            explanation: 'There is an opening "(" without a matching closing ")" on this line.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const rangeOneMatch = trimmed.match(/range\(\s*1\s*,\s*len\(([^)]+)\)\s*\)/);
+        if (rangeOneMatch) {
+          const fixed = raw.replace(/range\(\s*1\s*,\s*len\(([^)]+)\)\s*\)/, 'range(len($1))');
+          issues.push({
+            id: `line-${lineNum}-range`,
+            line: lineNum,
+            kind: 'logic',
+            title: `Line ${lineNum}: Loop skips the first item (index 0)`,
+            explanation: 'Python lists start at index 0. Starting range(1, ...) skips the very first element in your list.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        if (inLoop && indent > loopIndent && /^(total|sum|count|score)\s*=\s*0\b/.test(trimmed)) {
+          issues.push({
+            id: `line-${lineNum}-reset`,
+            line: lineNum,
+            kind: 'logic',
+            title: `Line ${lineNum}: Accumulator reset inside loop`,
+            explanation: 'Setting this variable to 0 inside the loop erases the previous total on every step. Remove this line so it keeps adding.',
+            original: trimmed,
+            replacement: '# Removed duplicate reset inside loop',
+            fullLineFix: null,
+            removeLine: true
+          });
+        }
+
+        const isCompareMatch = trimmed.match(/\b(if|elif|while)\b.*\bis\s+(\d+|["'][^"']+["'])/);
+        if (isCompareMatch) {
+          const fixed = raw.replace(/\bis\s+(\d+|["'][^"']+["'])/, '== $1');
+          issues.push({
+            id: `line-${lineNum}-is`,
+            line: lineNum,
+            kind: 'logic',
+            title: `Line ${lineNum}: Use "==" instead of "is" for values`,
+            explanation: '"is" checks if two variables are the exact same object in memory. Use "==" to compare numbers or text.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        const strPlusVar = /print\(\s*["'][^"']*["']\s*\+\s*([a-zA-Z_]\w*)\s*\)/;
+        const concatMatch = trimmed.match(strPlusVar);
+        if (concatMatch && !trimmed.includes(`str(${concatMatch[1]})`)) {
+          const varName = concatMatch[1];
+          const fixed = raw.replace(
+            new RegExp(`\\+\\s*${varName}\\b`),
+            `+ str(${varName})`
+          );
+          issues.push({
+            id: `line-${lineNum}-concat`,
+            line: lineNum,
+            kind: 'logic',
+            title: `Line ${lineNum}: Wrap "${varName}" with str() for text`,
+            explanation: 'Joining text and a number with + causes a TypeError at runtime. Wrap the number in str() first.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+
+        if (/total\s*-\s*discount\s*\/\s*2/.test(trimmed) && !trimmed.includes('(')) {
+          const fixed = raw.replace(/total\s*-\s*discount\s*\/\s*2/, '(total - discount) / 2');
+          issues.push({
+            id: `line-${lineNum}-precedence`,
+            line: lineNum,
+            kind: 'logic',
+            title: `Line ${lineNum}: Division runs before subtraction`,
+            explanation: 'Python divides discount by 2 before subtracting from total. Add parentheses if you meant half of the discounted total.',
+            original: trimmed,
+            replacement: fixed.trim(),
+            fullLineFix: fixed
+          });
+        }
+      });
+
+      return issues;
+    }
+
+    function renderGutter() {
+      const lines = editorEl.value.split('\n');
+      lineCountEl.textContent = `${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`;
+
+      const issueByLine = {};
+      currentIssues.forEach((issue) => {
+        if (!issueByLine[issue.line]) {
+          issueByLine[issue.line] = issue;
+        }
+      });
+
+      gutterEl.innerHTML = lines.map((_, idx) => {
+        const lineNum = idx + 1;
+        const issue = issueByLine[lineNum];
+        const isActive = activeLine === lineNum;
+
+        let dotHtml = '<span class="w-2 h-2 inline-block"></span>';
+        if (issue) {
+          const isSyntax = issue.kind === 'syntax';
+          const dotColor = isSyntax ? 'bg-light-error' : 'bg-light-secondary';
+          const dotId = isSyntax ? 'badge-dot-error' : 'badge-dot-warning';
+          dotHtml = `<span data-component-id="${dotId}" data-component-type="badge" data-component-variant="dot" role="status" aria-label="${issue.kind} issue on line ${lineNum}" class="inline-block w-2 h-2 rounded-full ${dotColor}"></span>`;
+        }
+
+        const rowBg = isActive ? 'bg-light-surface-variant text-light-primary font-medium' : 'text-light-on-surface-variant';
+
+        return `
+          <button
+            type="button"
+            onclick="focusLine(${lineNum})"
+            class="px-2 flex items-center justify-between gap-1 text-right font-mono text-mono-md hover:bg-light-surface-container transition-colors duration-state-change ${rowBg}"
+            title="${issue ? issue.title : `Line ${lineNum}`}"
+          >
+            ${dotHtml}
+            <span class="tabular-nums">${lineNum}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateFilterUI() {
+      const syntaxCount = currentIssues.filter((i) => i.kind === 'syntax').length;
+      const logicCount = currentIssues.filter((i) => i.kind === 'logic').length;
+      const totalCount = currentIssues.length;
+
+      document.getElementById('issue-count-text').textContent = totalCount;
+      const badgeEl = document.getElementById('issue-count-badge');
+      badgeEl.className = totalCount === 0
+        ? 'inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-primary text-light-on-primary tabular-nums'
+        : 'inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error text-light-on-error tabular-nums';
+
+      document.getElementById('fix-all-btn').classList.toggle('hidden', totalCount === 0);
+
+      document.getElementById('filter-all-label').textContent = `All (${totalCount})`;
+      document.getElementById('filter-syntax-label').textContent = `Syntax (${syntaxCount})`;
+      document.getElementById('filter-logic-label').textContent = `Logic (${logicCount})`;
+
+      const filters = ['all', 'syntax', 'logic'];
+      filters.forEach((f) => {
+        const btn = document.getElementById(`filter-${f}`);
+        const selected = currentFilter === f;
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        btn.className = selected
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change';
+      });
+    }
+
+    function renderCards() {
+      const filtered = currentFilter === 'all'
+        ? currentIssues
+        : currentIssues.filter((i) => i.kind === currentFilter);
+
+      if (currentIssues.length === 0) {
+        const lineCount = editorEl.value.split('\n').length;
+        cardsEl.innerHTML = `
+          <article
+            data-component-id="card-elevated"
+            data-component-type="card"
+            data-component-variant="outlined"
+            class="rounded-md border border-light-primary bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-sm"
+          >
+            <header class="flex items-center justify-between gap-2">
+              <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">All ${lineCount} lines look clean</h3>
+              <span
+                data-component-id="badge-success"
+                data-component-type="badge"
+                data-component-variant="success"
+                role="status"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary"
+              >
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Ready to run</span>
+              </span>
+            </header>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              No basic syntax errors or beginner logic pitfalls were found. Try editing a line or loading another sample above.
+            </p>
+          </article>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        cardsEl.innerHTML = `
+          <article class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              No ${currentFilter} issues found. Switch to "All" to review the remaining items.
+            </p>
+          </article>
+        `;
+        return;
+      }
+
+      cardsEl.innerHTML = filtered.map((issue) => {
+        const isActive = activeLine === issue.line;
+        const borderClass = isActive
+          ? 'border-light-primary bg-light-surface-container-lowest'
+          : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-light-outline';
+
+        const badgeHtml = issue.kind === 'syntax'
+          ? `<span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center shrink-0 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container"><span class="font-label text-label-sm" data-design-text-token="label-sm">Syntax Error</span></span>`
+          : `<span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center shrink-0 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container"><span class="font-label text-label-sm" data-design-text-token="label-sm">Logic Issue</span></span>`;
+
+        return `
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            onclick="focusLine(${issue.line})"
+            class="rounded-md border ${borderClass} p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change cursor-pointer"
+          >
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">${escapeHtml(issue.title)}</h3>
+              ${badgeHtml}
+            </header>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              ${escapeHtml(issue.explanation)}
+            </p>
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 flex flex-col gap-1 font-mono text-mono-sm">
+              <div class="text-light-error line-through" data-design-text-token="mono-sm">- ${escapeHtml(issue.original)}</div>
+              <div class="text-light-primary" data-design-text-token="mono-sm">+ ${escapeHtml(issue.replacement)}</div>
+            </div>
+            <footer class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Line ${issue.line}</span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); applyFix('${issue.id}')"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_fix_high</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Apply Fix</span>
+              </button>
+            </footer>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function runCheck(options = {}) {
+      const { fromFix = false, isInit = false } = options;
+      const code = editorEl.value;
+      const prevIssueCount = currentIssues.length;
+      currentIssues = analyzePython(code);
+
+      if (!fromFix && !isInit && code.trim().length > 0 && code !== lastCheckedCode) {
+        practicedCount += 1;
+        if (lastCheckedCode !== '' && prevIssueCount > currentIssues.length) {
+          resolvedCount += (prevIssueCount - currentIssues.length);
+        }
+        saveTally();
+      }
+      lastCheckedCode = code;
+
+      if (currentIssues.length > 0 && !currentIssues.some((i) => i.line === activeLine)) {
+        activeLine = currentIssues[0].line;
+      } else if (currentIssues.length === 0) {
+        activeLine = null;
+      }
+      renderGutter();
+      updateFilterUI();
+      renderCards();
+      renderTally();
+      statusTextEl.textContent = currentIssues.length === 0
+        ? 'Check complete — no issues found.'
+        : `Found ${currentIssues.length} ${currentIssues.length === 1 ? 'issue' : 'issues'} across your code.`;
+    }
+
+    function applyFix(issueId) {
+      const issue = currentIssues.find((i) => i.id === issueId);
+      if (!issue) return;
+
+      const lines = editorEl.value.split('\n');
+      const idx = issue.line - 1;
+      if (issue.removeLine) {
+        lines.splice(idx, 1);
+      } else if (issue.fullLineFix !== null) {
+        lines[idx] = issue.fullLineFix;
+      }
+      editorEl.value = lines.join('\n');
+      activeLine = issue.line;
+      resolvedCount += 1;
+      saveTally();
+      runCheck({ fromFix: true });
+      statusTextEl.textContent = `Applied fix on line ${issue.line}.`;
+    }
+
+    function applyAllFixes() {
+      const countBefore = currentIssues.length;
+      const sorted = [...currentIssues].sort((a, b) => b.line - a.line);
+      let lines = editorEl.value.split('\n');
+      const fixedLines = new Set();
+
+      sorted.forEach((issue) => {
+        const idx = issue.line - 1;
+        if (idx < 0 || idx >= lines.length) return;
+        if (issue.removeLine && !fixedLines.has(issue.line)) {
+          lines.splice(idx, 1);
+          fixedLines.add(issue.line);
+        } else if (issue.fullLineFix !== null) {
+          lines[idx] = issue.fullLineFix;
+        }
+      });
+
+      editorEl.value = lines.join('\n');
+      const remaining = analyzePython(editorEl.value);
+      if (remaining.length > 0) {
+        remaining.sort((a, b) => b.line - a.line).forEach((issue) => {
+          const idx = issue.line - 1;
+          if (issue.fullLineFix !== null && idx >= 0 && idx < lines.length) {
+            lines[idx] = issue.fullLineFix;
+          }
+        });
+        editorEl.value = lines.join('\n');
+      }
+
+      const afterCount = analyzePython(editorEl.value).length;
+      const resolvedDelta = Math.max(0, countBefore - afterCount);
+      resolvedCount += resolvedDelta;
+      saveTally();
+
+      activeLine = null;
+      runCheck({ fromFix: true });
+      statusTextEl.textContent = 'Applied all suggested line fixes.';
+    }
+
+    function focusLine(lineNum) {
+      activeLine = lineNum;
+      const lines = editorEl.value.split('\n');
+      let start = 0;
+      for (let i = 0; i < lineNum - 1 && i < lines.length; i++) {
+        start += lines[i].length + 1;
+      }
+      const end = start + (lines[lineNum - 1] ? lines[lineNum - 1].length : 0);
+      editorEl.focus();
+      editorEl.setSelectionRange(start, end);
+      renderGutter();
+      renderCards();
+      statusTextEl.textContent = `Focused line ${lineNum}.`;
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      updateFilterUI();
+      renderCards();
+    }
+
+    function loadSample(key, isInit = false) {
+      const sample = SAMPLES[key];
+      if (!sample) return;
+      document.getElementById('filename-label').textContent = sample.filename;
+      editorEl.value = sample.code;
+      activeLine = null;
+      runCheck({ isInit });
+    }
+
+    function clearEditor() {
+      document.getElementById('filename-label').textContent = 'untitled.py';
+      editorEl.value = '';
+      activeLine = null;
+      runCheck({ isInit: true });
+      statusTextEl.textContent = 'Editor cleared. Paste or type Python code to check.';
+    }
+
+    function copyEditorCode() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(editorEl.value).then(() => {
+          statusTextEl.textContent = 'Copied Python code to clipboard.';
+        }).catch(() => {
+          statusTextEl.textContent = 'Code selected — press Ctrl/Cmd+C to copy.';
+        });
+      } else {
+        editorEl.select();
+        statusTextEl.textContent = 'Code selected — press Ctrl/Cmd+C to copy.';
+      }
+    }
+
+    editorEl.addEventListener('input', () => {
+      renderGutter();
+    });
+
+    loadSample('quiz', true);
+  </script>
+
+
+</body></html>
