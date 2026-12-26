@@ -1,0 +1,292 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Hardened Global Primitives
+    // ------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMistakeKey(key) {
+      return key is string
+        && key.size() >= 1
+        && key.size() <= 64
+        && key.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function parentUserExistsAndOwned(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    function isValidBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints (No existing() or diff() inside these helpers)
+    // ------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'practicedCount',
+          'resolvedCount',
+          'theme',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'practicedCount',
+          'resolvedCount',
+          'theme',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && isValidBoundedInt(data.practicedCount, 0, 1000000)
+        && isValidBoundedInt(data.resolvedCount, 0, 1000000)
+        && data.theme is string
+        && (data.theme == 'light' || data.theme == 'dark')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMistakeStat(data, userId, mistakeKey) {
+      return data.keys().hasAll([
+          'ownerId',
+          'key',
+          'count',
+          'resolved',
+          'lastSeen',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'key',
+          'count',
+          'resolved',
+          'lastSeen',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.key is string
+        && isValidMistakeKey(data.key)
+        && data.key == mistakeKey
+        && isValidBoundedInt(data.count, 0, 1000000)
+        && isValidBoundedInt(data.resolved, 0, 1000000)
+        && isValidBoundedInt(data.lastSeen, 0, 4102444800000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedSnippet(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'code',
+          'issueCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'code',
+          'issueCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && data.code is string
+        && data.code.size() >= 1
+        && data.code.size() <= 20000
+        && isValidBoundedInt(data.issueCount, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------------
+    // /users/{userId} — Private Profile (Strict Owner Only)
+    // ------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update counters, theme, or displayName
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'practicedCount',
+            'resolvedCount',
+            'theme',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // ----------------------------------------------------------------------
+      // /users/{userId}/mistakes/{mistakeKey} — Per-Category Mistake History
+      // ----------------------------------------------------------------------
+      match /mistakes/{mistakeKey} {
+        allow get: if isValidId(userId)
+          && isValidMistakeKey(mistakeKey)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExistsAndOwned(userId);
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidMistakeKey(mistakeKey)
+          && isValidMistakeStat(incoming(), userId, mistakeKey)
+          && isOwner(userId)
+          && incoming().updatedAt == request.time
+          && parentUserExistsAndOwned(userId);
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidMistakeKey(mistakeKey)
+          && isValidMistakeStat(incoming(), userId, mistakeKey)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().key == existing().key
+          && incoming().updatedAt == request.time
+          && parentUserExistsAndOwned(userId)
+          && (
+            // Action: Update mistake counters & timestamp
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'count',
+              'resolved',
+              'lastSeen',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidMistakeKey(mistakeKey)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExistsAndOwned(userId);
+      }
+
+      // ----------------------------------------------------------------------
+      // /users/{userId}/snippets/{snippetId} — Cloud Saved Python Snippets
+      // ----------------------------------------------------------------------
+      match /snippets/{snippetId} {
+        allow get: if isValidId(userId)
+          && isValidId(snippetId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExistsAndOwned(userId);
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(snippetId)
+          && isValidSavedSnippet(incoming(), userId)
+          && isOwner(userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExistsAndOwned(userId);
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(snippetId)
+          && isValidSavedSnippet(incoming(), userId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExistsAndOwned(userId)
+          && (
+            // Action: Edit saved snippet title, code, or issueCount
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'code',
+              'issueCount',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(snippetId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExistsAndOwned(userId);
+      }
+    }
+  }
+}

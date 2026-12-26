@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private per-user PyBuddy profile storing session counters and theme preference across devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the profile drawer.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "practicedCount": {
+          "type": "integer",
+          "description": "Total Python code snippets practiced by the user."
+        },
+        "resolvedCount": {
+          "type": "integer",
+          "description": "Total syntax or logic errors resolved by the user."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred UI color theme.",
+          "enum": ["light", "dark"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "practicedCount",
+        "resolvedCount",
+        "theme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MistakeStat": {
+      "title": "MistakeStat",
+      "description": "Per-category mistake counter synced under a user profile for cross-device learning insights.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner user UID matching parent /users/{userId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "key": {
+          "type": "string",
+          "description": "Mistake category identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "count": {
+          "type": "integer",
+          "description": "Number of times this mistake category was flagged."
+        },
+        "resolved": {
+          "type": "integer",
+          "description": "Number of times this mistake category was resolved."
+        },
+        "lastSeen": {
+          "type": "integer",
+          "description": "Epoch millisecond timestamp when this mistake was last encountered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "key",
+        "count",
+        "resolved",
+        "lastSeen",
+        "updatedAt"
+      ]
+    },
+    "SavedSnippet": {
+      "title": "SavedSnippet",
+      "description": "A Python code snippet saved by a signed-in user to their cloud profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner user UID matching parent /users/{userId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short label for the saved snippet.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "code": {
+          "type": "string",
+          "description": "Python source code content.",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "issueCount": {
+          "type": "integer",
+          "description": "Count of issues flagged when the snippet was saved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the snippet was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the snippet was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "code",
+        "issueCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile holding progress counters and theme preference."
+    },
+    "/users/{userId}/mistakes/{mistakeKey}": {
+      "schema": { "$ref": "#/entities/MistakeStat" },
+      "description": "Per-category mistake statistics owned by the user."
+    },
+    "/users/{userId}/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/SavedSnippet" },
+      "description": "Python snippets saved to the user's cloud profile."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react';
 import type { CodeIssue, IssueFilter } from '../types/pybuddy';
 
 interface ReviewPanelProps {
@@ -41,171 +42,201 @@ export function ReviewPanel({
   return (
     <>
       {/* Summary & Filter Header */}
-      <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+      <div className="rounded-[4px] border border-[#B8CBD9] dark:border-[#233B54] bg-[#FFFFFF] dark:bg-[#101F30] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#0E6F88] dark:bg-[#10475A] text-white flex items-center justify-between gap-2 border-b border-[#B8CBD9] dark:border-[#233B54]">
           <div className="flex items-center gap-2">
-            <h2 className="font-headline text-[20px] leading-[26px] tracking-[-0.1px] font-semibold text-light-on-surface">
+            <h2 className="font-headline text-[18px] leading-[22px] tracking-[-0.1px] font-semibold text-white">
               Line-by-Line Review
             </h2>
-            <span
+            <motion.span
+              key={totalCount}
+              initial={{ scale: 0.85 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               role="status"
-              className={`inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full tabular-nums ${
+              className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-[2px] tabular-nums ${
                 totalCount === 0
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-error text-light-on-error'
+                  ? 'bg-[#1E7250] text-white'
+                  : 'bg-[#9E2A3B] text-white'
               }`}
             >
-              <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
+              <span className="font-mono text-[11px] leading-[16px] font-semibold">
                 {totalCount}
               </span>
-            </span>
+            </motion.span>
           </div>
 
           {totalCount > 0 && hasAutoFixable && (
-            <button
+            <motion.button
               id="fix-all-btn"
               type="button"
+              whileTap={{ scale: 0.96 }}
               onClick={onApplyAllFixes}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low transition-colors duration-120 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-[3px] bg-[#0D2137] dark:bg-[#07101B] text-white border border-[#2AB0A6]/50 hover:bg-[#1E7250] hover:border-[#2E9B6E] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2AB0A6]"
             >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                 done_all
               </span>
-              <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
+              <span className="font-label text-[12px] leading-[16px] font-medium">
                 Fix All
               </span>
-            </button>
+            </motion.button>
           )}
         </div>
 
-        {/* Filter Chips */}
-        <div
-          className="flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label="Filter issues by type"
-        >
-          {filterOptions.map((option) => {
-            const selected = filter === option.key;
-            return (
-              <button
-                key={option.key}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onSetFilter(option.key)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full transition-colors duration-120 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                  selected
-                    ? 'bg-light-primary text-light-on-primary'
-                    : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low'
-                }`}
-              >
-                <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
+        {/* Segmented Filter Controls */}
+        <div className="p-2.5 bg-[#E1EBF2] dark:bg-[#0C1826]">
+          <div
+            className="inline-flex items-center border border-[#B8CBD9] dark:border-[#233B54] rounded-[3px] overflow-hidden"
+            role="group"
+            aria-label="Filter issues by type"
+          >
+            {filterOptions.map((option, idx) => {
+              const selected = filter === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onSetFilter(option.key)}
+                  className={`px-3 py-1 text-[12px] leading-[16px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E6F88] ${
+                    idx > 0 ? 'border-l border-[#B8CBD9] dark:border-[#233B54]' : ''
+                  } ${
+                    selected
+                      ? 'bg-[#1C3D8C] dark:bg-[#229BB8] text-white'
+                      : 'bg-[#FFFFFF] dark:bg-[#101F30] text-[#355169] dark:text-[#93AFC6] hover:bg-[#F1F6FA] dark:hover:bg-[#15293F]'
+                  }`}
+                >
                   {option.label}
-                </span>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Cards Container */}
       <div className="flex flex-col gap-3">
-        {totalCount === 0 ? (
-          <article className="rounded-md border border-light-primary bg-light-surface-container-lowest p-3 flex flex-col gap-2">
-            <header className="flex items-center justify-between gap-2">
-              <h3 className="font-title text-[16px] leading-[22px] font-semibold text-light-on-surface text-balance">
-                All {lineCount} {lineCount === 1 ? 'line looks' : 'lines look'} clean
-              </h3>
-              <span
-                role="status"
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary shrink-0"
-              >
-                <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
+        <AnimatePresence initial={false}>
+          {totalCount === 0 ? (
+            <motion.article
+              key="clean-state"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-[4px] border border-[#1E7250] dark:border-[#2E9B6E] bg-[#E6F4ED] dark:bg-[#0F2A22] p-4 flex flex-col gap-2"
+            >
+              <header className="flex items-center justify-between gap-2">
+                <h3 className="font-title text-[15px] leading-[22px] font-semibold text-[#0D2137] dark:text-[#E4EDF4] text-balance">
+                  All {lineCount} {lineCount === 1 ? 'line looks' : 'lines look'} clean
+                </h3>
+                <span
+                  role="status"
+                  className="text-[12px] leading-[16px] font-semibold text-[#1E7250] dark:text-[#5AD29E] shrink-0"
+                >
                   Ready to run
                 </span>
-              </span>
-            </header>
-            <p className="font-body text-[13px] leading-[18px] text-light-on-surface-variant">
-              No syntax errors or beginner logic pitfalls were found. Your program output is shown below the editor—edit any line or load another sample above to keep practicing.
-            </p>
-          </article>
-        ) : filteredIssues.length === 0 ? (
-          <article className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3">
-            <p className="font-body text-[13px] leading-[18px] text-light-on-surface-variant">
-              No {filter} issues found. Switch to &ldquo;All&rdquo; to review the remaining items.
-            </p>
-          </article>
-        ) : (
-          filteredIssues.map((issue) => {
-            const isActive = activeLine === issue.line;
-            const isSyntax = issue.kind === 'syntax';
+              </header>
+              <p className="font-body text-[13px] leading-[19px] text-[#285042] dark:text-[#A9D5C2]">
+                No syntax errors or beginner logic pitfalls were found. Check your output below the editor, or scroll down to inspect your mistake patterns.
+              </p>
+            </motion.article>
+          ) : filteredIssues.length === 0 ? (
+            <motion.article
+              key="filter-empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="rounded-[4px] border border-[#B8CBD9] dark:border-[#233B54] bg-[#FFFFFF] dark:bg-[#101F30] p-3.5"
+            >
+              <p className="font-body text-[13px] leading-[18px] text-[#4A6880] dark:text-[#93AFC6]">
+                No {filter} issues found. Switch to &ldquo;All&rdquo; to review the remaining items.
+              </p>
+            </motion.article>
+          ) : (
+            filteredIssues.map((issue) => {
+              const isActive = activeLine === issue.line;
+              const isSyntax = issue.kind === 'syntax';
 
-            return (
-              <article
-                key={issue.id}
-                onClick={() => onFocusLine(issue.line)}
-                className={`rounded-md border p-3 flex flex-col gap-2 transition-colors duration-120 ease-out cursor-pointer ${
-                  isActive
-                    ? 'border-light-primary bg-light-surface-container-lowest'
-                    : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-light-outline'
-                }`}
-              >
-                <header className="flex items-start justify-between gap-2">
-                  <h3 className="font-title text-[16px] leading-[22px] font-semibold text-light-on-surface text-balance">
-                    {issue.title}
-                  </h3>
-                  <span
-                    role="status"
-                    className={`inline-flex items-center shrink-0 px-2.5 py-0.5 rounded-full whitespace-nowrap ${
-                      isSyntax
-                        ? 'bg-light-error-container text-light-on-error-container'
-                        : 'bg-light-secondary-container text-light-on-secondary-container'
-                    }`}
-                  >
-                    <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
-                      {isSyntax ? 'Syntax Error' : 'Logic Issue'}
-                    </span>
-                  </span>
-                </header>
-
-                <p className="font-body text-[13px] leading-[18px] text-light-on-surface-variant text-pretty">
-                  {issue.explanation}
-                </p>
-
-                <div className="rounded-[6px] bg-light-surface-container-low border border-light-outline-variant px-3 py-2 flex flex-col gap-1 font-mono text-[12px] leading-[18px] overflow-x-auto">
-                  <div className="text-light-error line-through">
-                    - {issue.original}
-                  </div>
-                  <div className="text-light-primary">
-                    + {issue.replacement}
-                  </div>
-                </div>
-
-                <footer className="flex items-center justify-between gap-2 pt-1">
-                  <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium text-light-on-surface-variant tabular-nums">
-                    Line {issue.line}
-                  </span>
-                  {(issue.fullLineFix !== null || issue.removeLine) && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onApplyFix(issue.id);
-                      }}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              return (
+                <motion.article
+                  key={issue.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 10, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={() => onFocusLine(issue.line)}
+                  className={`rounded-[4px] border p-3.5 flex flex-col gap-2.5 matte-lift cursor-pointer ${
+                    isActive
+                      ? 'border-[#1C3D8C] dark:border-[#2AB0A6] bg-[#FFFFFF] dark:bg-[#13263B]'
+                      : 'border-[#B8CBD9] dark:border-[#233B54] bg-[#FFFFFF] dark:bg-[#101F30] hover:border-[#0E6F88] dark:hover:border-[#229BB8]'
+                  }`}
+                >
+                  <header className="flex items-start justify-between gap-2">
+                    <h3 className="font-title text-[15px] leading-[21px] font-semibold text-[#0D2137] dark:text-[#E4EDF4] text-balance">
+                      {issue.title}
+                    </h3>
+                    <span
+                      className={`text-[12px] leading-[16px] font-semibold whitespace-nowrap shrink-0 mt-0.5 ${
+                        isSyntax
+                          ? 'text-[#9E2A3B] dark:text-[#F29EA9]'
+                          : 'text-[#125E5B] dark:text-[#5AD0C8]'
+                      }`}
                     >
-                      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                        auto_fix_high
-                      </span>
-                      <span className="font-label text-[12px] leading-[16px] tracking-[0.2px] font-medium">
-                        Apply Fix
-                      </span>
-                    </button>
-                  )}
-                </footer>
-              </article>
-            );
-          })
-        )}
+                      {isSyntax ? 'Syntax' : 'Logic'}
+                    </span>
+                  </header>
+
+                  <p className="font-body text-[13px] leading-[19px] text-[#355169] dark:text-[#93AFC6] text-pretty">
+                    {issue.explanation}
+                  </p>
+
+                  <div className="rounded-[3px] border border-[#1E3B5A] bg-[#0D2137] dark:bg-[#07101B] px-3 py-2 flex flex-col gap-1 font-mono text-[12px] leading-[18px] overflow-x-auto">
+                    {issue.replacement && issue.replacement !== issue.original ? (
+                      <>
+                        <div className="text-[#F4A5B0] line-through">
+                          - {issue.original}
+                        </div>
+                        <div className="text-[#8FE3BA]">
+                          + {issue.replacement}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-[#F4A5B0]">{issue.original}</div>
+                    )}
+                  </div>
+
+                  <footer className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="font-mono text-[12px] leading-[16px] font-medium text-[#4A6880] dark:text-[#93AFC6] tabular-nums">
+                      Line {issue.line}
+                    </span>
+                    {(issue.fullLineFix !== null || issue.removeLine) && (
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onApplyFix(issue.id);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-[#1C3D8C] hover:bg-[#125E5B] dark:bg-[#229BB8] dark:hover:bg-[#2E9B6E] text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2AB0A6]"
+                      >
+                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                          auto_fix_high
+                        </span>
+                        <span className="font-label text-[12px] leading-[16px] font-medium">
+                          Apply Fix
+                        </span>
+                      </motion.button>
+                    )}
+                  </footer>
+                </motion.article>
+              );
+            })
+          )}
+        </AnimatePresence>
       </div>
     </>
   );

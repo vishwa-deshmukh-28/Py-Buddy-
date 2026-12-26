@@ -1,9 +1,16 @@
 export interface RunResult {
   status: 'success' | 'error';
   stdout: string[];
+  errorType?: string;
   errorMessage?: string;
   errorLine?: number;
   durationMs: number;
+}
+
+export interface SyntaxCheckError {
+  errorType: string;
+  message: string;
+  line: number;
 }
 
 class PyRuntimeError extends Error {
@@ -334,20 +341,23 @@ function tokenize(source: string): Token[] {
   let parenDepth = 0;
 
   const rawLines = source.replace(/\r\n/g, '\n').split('\n');
+  let lineIdx = 0;
+  let continuedLine = false;
 
-  for (let lineIdx = 0; lineIdx < rawLines.length; lineIdx++) {
+  while (lineIdx < rawLines.length) {
     const lineNum = lineIdx + 1;
     const rawLine = rawLines[lineIdx];
 
-    // Skip blank or comment-only lines when not inside parens
+    // Skip blank or comment-only lines when not inside parens or continuation
     const trimmed = rawLine.trim();
     if (!trimmed || trimmed.startsWith('#')) {
+      lineIdx += 1;
       continue;
     }
 
-    // Indentation handling (only at bracket depth 0)
+    // Indentation handling (only at bracket depth 0 and not after backslash continuation)
     let col = 0;
-    if (parenDepth === 0) {
+    if (parenDepth === 0 && !continuedLine) {
       let indent = 0;
       while (col < rawLine.length) {
         if (rawLine[col] === ' ') {
@@ -379,10 +389,13 @@ function tokenize(source: string): Token[] {
         }
       }
     }
+    continuedLine = false;
 
     // Scan tokens on line
-    while (col < rawLine.length) {
-      const ch = rawLine[col];
+    let currentLine = rawLine;
+    let currentLineNum = lineNum;
+    while (col < currentLine.length) {
+      const ch = currentLine[col];
 
       if (ch === ' ' || ch === '\t') {
         col += 1;
@@ -393,57 +406,137 @@ function tokenize(source: string): Token[] {
         break;
       }
 
-      // f-string or regular string
-      const isFString =
-        (ch === 'f' || ch === 'F') &&
-        col + 1 < rawLine.length &&
-        (rawLine[col + 1] === '"' || rawLine[col + 1] === "'");
+      // Explicit line continuation with backslash at end of line
+      if (ch === '\\' && currentLine.slice(col + 1).trim() === '') {
+        continuedLine = true;
+        break;
+      }
 
-      if (isFString || ch === '"' || ch === "'") {
-        if (isFString) col += 1;
-        const quote = rawLine[col];
-        col += 1;
+      // String literal with optional prefix (f, F, r, R, u, U, b, B, rf, fr, etc.)
+      let prefixLen = 0;
+      let isFString = false;
+      let isRaw = false;
+      const twoPrefix = currentLine.slice(col, col + 2).toLowerCase();
+      const onePrefix = ch.toLowerCase();
+      if (
+        (twoPrefix === 'rf' || twoPrefix === 'fr' || twoPrefix === 'rb' || twoPrefix === 'br') &&
+        col + 2 < currentLine.length &&
+        (currentLine[col + 2] === '"' || currentLine[col + 2] === "'")
+      ) {
+        prefixLen = 2;
+        isFString = twoPrefix.includes('f');
+        isRaw = twoPrefix.includes('r');
+      } else if (
+        (onePrefix === 'f' || onePrefix === 'r' || onePrefix === 'u' || onePrefix === 'b') &&
+        col + 1 < currentLine.length &&
+        (currentLine[col + 1] === '"' || currentLine[col + 1] === "'")
+      ) {
+        prefixLen = 1;
+        isFString = onePrefix === 'f';
+        isRaw = onePrefix === 'r';
+      }
+
+      if (prefixLen > 0 || ch === '"' || ch === "'") {
+        const strStartLine = currentLineNum;
+        col += prefixLen;
+        const quote = currentLine[col];
+        const isTriple = currentLine.slice(col, col + 3) === quote.repeat(3);
+        const delim = isTriple ? quote.repeat(3) : quote;
+        col += delim.length;
         let strVal = '';
         let closed = false;
-        while (col < rawLine.length) {
-          const c = rawLine[col];
-          if (c === '\\' && col + 1 < rawLine.length) {
-            const next = rawLine[col + 1];
-            if (next === 'n') strVal += '\n';
-            else if (next === 't') strVal += '\t';
-            else if (next === 'r') strVal += '\r';
-            else if (next === '\\') strVal += '\\';
-            else if (next === "'") strVal += "'";
-            else if (next === '"') strVal += '"';
-            else strVal += '\\' + next;
-            col += 2;
-            continue;
-          }
-          if (c === quote) {
-            closed = true;
+
+        let fBraceDepth = 0;
+        let innerQuote: '"' | "'" | null = null;
+
+        while (true) {
+          while (col < currentLine.length) {
+            const c = currentLine[col];
+            if (!isRaw && c === '\\' && col + 1 < currentLine.length) {
+              const next = currentLine[col + 1];
+              if (next === 'n') strVal += '\n';
+              else if (next === 't') strVal += '\t';
+              else if (next === 'r') strVal += '\r';
+              else if (next === '\\') strVal += '\\';
+              else if (next === "'") strVal += "'";
+              else if (next === '"') strVal += '"';
+              else strVal += '\\' + next;
+              col += 2;
+              continue;
+            }
+            if (isRaw && c === '\\' && col + 1 < currentLine.length) {
+              strVal += c + currentLine[col + 1];
+              col += 2;
+              continue;
+            }
+            if (isFString && fBraceDepth > 0) {
+              if (innerQuote) {
+                if (c === innerQuote) innerQuote = null;
+              } else if (c === '"' || c === "'") {
+                innerQuote = c;
+              } else if (c === '{') {
+                fBraceDepth += 1;
+              } else if (c === '}') {
+                fBraceDepth = Math.max(0, fBraceDepth - 1);
+              }
+              strVal += c;
+              col += 1;
+              continue;
+            }
+            if (isFString && c === '{') {
+              if (currentLine[col + 1] === '{') {
+                strVal += '{{';
+                col += 2;
+                continue;
+              }
+              fBraceDepth = 1;
+              strVal += c;
+              col += 1;
+              continue;
+            }
+            if (isTriple) {
+              if (currentLine.slice(col, col + 3) === delim) {
+                closed = true;
+                col += 3;
+                break;
+              }
+            } else if (c === quote) {
+              closed = true;
+              col += 1;
+              break;
+            }
+            strVal += c;
             col += 1;
-            break;
           }
-          strVal += c;
-          col += 1;
+
+          if (closed) break;
+          if (!isTriple) break;
+          // Advance to next line for multiline triple-quoted string
+          lineIdx += 1;
+          if (lineIdx >= rawLines.length) break;
+          strVal += '\n';
+          currentLine = rawLines[lineIdx];
+          currentLineNum = lineIdx + 1;
+          col = 0;
         }
+
         if (!closed) {
-          throw new PyRuntimeError('SyntaxError', 'unterminated string literal', lineNum);
+          throw new PyRuntimeError('SyntaxError', 'unterminated string literal', strStartLine);
         }
         tokens.push({
           type: isFString ? 'FSTRING' : 'STRING',
           value: strVal,
-          line: lineNum,
+          line: strStartLine,
         });
         continue;
       }
 
       // Numbers
-      if (/\d/.test(ch) || (ch === '.' && col + 1 < rawLine.length && /\d/.test(rawLine[col + 1]))) {
+      if (/\d/.test(ch) || (ch === '.' && col + 1 < currentLine.length && /\d/.test(currentLine[col + 1]))) {
         let numStr = '';
         let hasDot = false;
-        while (col < rawLine.length) {
-          const c = rawLine[col];
+        while (col < currentLine.length) {
+          const c = currentLine[col];
           if (/\d/.test(c)) {
             numStr += c;
             col += 1;
@@ -457,48 +550,49 @@ function tokenize(source: string): Token[] {
             break;
           }
         }
-        tokens.push({ type: 'NUMBER', value: numStr, line: lineNum });
+        tokens.push({ type: 'NUMBER', value: numStr, line: currentLineNum });
         continue;
       }
 
       // Identifiers & Keywords
       if (/[a-zA-Z_]/.test(ch)) {
         let name = '';
-        while (col < rawLine.length && /[a-zA-Z0-9_]/.test(rawLine[col])) {
-          name += rawLine[col];
+        while (col < currentLine.length && /[a-zA-Z0-9_]/.test(currentLine[col])) {
+          name += currentLine[col];
           col += 1;
         }
-        tokens.push({ type: 'NAME', value: name, line: lineNum });
+        tokens.push({ type: 'NAME', value: name, line: currentLineNum });
         continue;
       }
 
       // Operators & Delimiters (3-char, 2-char, 1-char)
-      const three = rawLine.slice(col, col + 3);
+      const three = currentLine.slice(col, col + 3);
       if (MULTI_OPS.has(three)) {
-        tokens.push({ type: 'OP', value: three, line: lineNum });
+        tokens.push({ type: 'OP', value: three, line: currentLineNum });
         col += 3;
         continue;
       }
-      const two = rawLine.slice(col, col + 2);
+      const two = currentLine.slice(col, col + 2);
       if (MULTI_OPS.has(two)) {
-        tokens.push({ type: 'OP', value: two, line: lineNum });
+        tokens.push({ type: 'OP', value: two, line: currentLineNum });
         col += 2;
         continue;
       }
       if (SINGLE_OPS.has(ch)) {
         if (ch === '(' || ch === '[' || ch === '{') parenDepth += 1;
         if (ch === ')' || ch === ']' || ch === '}') parenDepth = Math.max(0, parenDepth - 1);
-        tokens.push({ type: 'OP', value: ch, line: lineNum });
+        tokens.push({ type: 'OP', value: ch, line: currentLineNum });
         col += 1;
         continue;
       }
 
-      throw new PyRuntimeError('SyntaxError', `unexpected character '${ch}'`, lineNum);
+      throw new PyRuntimeError('SyntaxError', `unexpected character '${ch}'`, currentLineNum);
     }
 
-    if (parenDepth === 0) {
-      tokens.push({ type: 'NEWLINE', value: '\n', line: lineNum });
+    if (parenDepth === 0 && !continuedLine) {
+      tokens.push({ type: 'NEWLINE', value: '\n', line: currentLineNum });
     }
+    lineIdx += 1;
   }
 
   while (indentStack.length > 1) {
@@ -1009,6 +1103,19 @@ class Parser {
               args.push(this.parseExpr());
             }
           } while (this.matchOp(','));
+          const nextTok = this.peek();
+          if (
+            nextTok.type === 'NAME' ||
+            nextTok.type === 'NUMBER' ||
+            nextTok.type === 'STRING' ||
+            nextTok.type === 'FSTRING'
+          ) {
+            throw new PyRuntimeError(
+              'SyntaxError',
+              `missing comma or quotes near '${nextTok.value}'`,
+              nextTok.line
+            );
+          }
           this.expectOp(')');
         }
         expr = { kind: 'call', callee: expr, args, kwargs, line: expr.line };
@@ -2198,8 +2305,31 @@ function execBlock(stmts: Stmt[], env: Env, ctx: ExecCtx): void {
   }
 }
 
+export function checkPythonSyntax(source: string): SyntaxCheckError | null {
+  if (!source.trim()) return null;
+  try {
+    const tokens = tokenize(source);
+    new Parser(tokens).parseProgram();
+    return null;
+  } catch (err) {
+    if (err instanceof PyRuntimeError) {
+      return {
+        errorType: err.errorType,
+        message: err.message.replace(/^[A-Za-z]+:\s*/, ''),
+        line: err.line ?? 1,
+      };
+    }
+    return {
+      errorType: 'SyntaxError',
+      message: err instanceof Error ? err.message : 'invalid syntax',
+      line: 1,
+    };
+  }
+}
+
 export function runPythonCode(source: string): RunResult {
-  const startTime = performance.now();
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const startTime = now();
   const ctx: ExecCtx = {
     outputLines: [],
     currentLineBuffer: '',
@@ -2220,7 +2350,7 @@ export function runPythonCode(source: string): RunResult {
     return {
       status: 'success',
       stdout: ctx.outputLines,
-      durationMs: Math.max(1, Math.round(performance.now() - startTime)),
+      durationMs: Math.max(1, Math.round(now() - startTime)),
     };
   } catch (err) {
     if (ctx.currentLineBuffer.length > 0) {
@@ -2231,17 +2361,19 @@ export function runPythonCode(source: string): RunResult {
       return {
         status: 'error',
         stdout: ctx.outputLines,
+        errorType: err.errorType,
         errorMessage: err.message,
         errorLine: err.line,
-        durationMs: Math.max(1, Math.round(performance.now() - startTime)),
+        durationMs: Math.max(1, Math.round(now() - startTime)),
       };
     }
 
     return {
       status: 'error',
       stdout: ctx.outputLines,
+      errorType: 'RuntimeError',
       errorMessage: err instanceof Error ? err.message : 'Unable to execute Python code.',
-      durationMs: Math.max(1, Math.round(performance.now() - startTime)),
+      durationMs: Math.max(1, Math.round(now() - startTime)),
     };
   }
 }
